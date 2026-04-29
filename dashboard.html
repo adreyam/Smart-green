@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord | eco² ENSIT</title>
+    <meta name="description"
+        content="eco² — Bilan carbone de l'ENSIT. Suivi des émissions Scopes 1, 2 et 3 selon le Protocole GHG International. GreenTech Challenge 2026.">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS for Excel Parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="i18n.js"></script>
+    <script src="static_data.js"></script>
+</head>
+
+<body class="dashboard-body">
+    <div class="bg-glow glow-blue-top"></div>
+    <div class="bg-glow glow-teal-bottom"></div>
+
+    <div class="app-wrapper">
+
+        <!-- ── Sidebar ───────────────────────── -->
+        <aside class="sidebar glass-card">
+            <div class="sidebar-header">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="lgLeaf2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#32CD32;stop-opacity:0.2" />
+                                <stop offset="100%" style="stop-color:#00CED1;stop-opacity:0.1" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="20" cy="19" r="16.5" fill="none" stroke="rgba(0,206,209,0.28)" stroke-width="0.8"
+                            stroke-dasharray="2.5 2.2" />
+                        <path d="M20 3 C31 9,32 17,20 34 C8 17,9 9,20 3Z" fill="url(#lgLeaf2)" />
+                        <path d="M20 3 C31 9,32 17,20 34 C8 17,9 9,20 3Z" fill="none" stroke="#32CD32"
+                            stroke-width="0.9" opacity="0.6" />
+                        <line x1="20" y1="3" x2="20" y2="34" stroke="#32CD32" stroke-width="0.8" opacity="0.45" />
+                        <circle cx="20" cy="3" r="1.8" fill="#32CD32" opacity="0.95" />
+                    </svg>
+                </div>
+
+                <div>
+                    <span class="brand">eco<span class="text-blue">²</span></span>
+                    <span class="brand-sub" data-i18n="brand-sub">Bilan Carbone ENSIT</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-label">Analyse GHG</div>
+                <ul>
+                    <li class="active" data-tab="overview">
+                        <i class="fa-solid fa-table-columns"></i>
+                        <span data-i18n="nav-overview">Vue d'ensemble</span>
+                    </li>
+                    <li data-tab="scope1">
+                        <i class="fa-solid fa-fire-flame-curved" style="color: var(--scope1)"></i>
+                        <span>Scope 1</span>
+                        <span class="nav-badge" id="sidebar-s1-pct">22%</span>
+                    </li>
+                    <li data-tab="scope2">
+                        <i class="fa-solid fa-bolt" style="color: var(--scope2)"></i>
+                        <span>Scope 2</span>
+                        <span class="nav-badge" id="sidebar-s2-pct">41%</span>
+                    </li>
+                    <li data-tab="scope3">
+                        <i class="fa-solid fa-truck" style="color: var(--scope3)"></i>
+                        <span>Scope 3</span>
+                        <span class="nav-badge" id="sidebar-s3-pct">37%</span>
+                    </li>
+                </ul>
+
+                <div class="nav-label">Outils</div>
+                <ul>
+                    <li data-tab="calculator">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span data-i18n="nav-calculator">Calculateur</span>
+
+                    </li>
+                    <li data-tab="simulation">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span data-i18n="nav-simulation">IA Simulation</span>
+                    </li>
+                    <li data-tab="admin">
+                        <i class="fa-solid fa-users-gear"></i>
+                        <span>Administration</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+
+                <div class="user-pill glass-card">
+                    <img src="https://ui-avatars.com/api/?name=Admin+Ensit&background=1a6dff&color=ffffff&bold=true"
+                        alt="Admin ENSIT">
+                    <div class="user-meta">
+                        <span class="name">Admin ENSIT</span>
+                        <span class="status"><i class="fa-solid fa-circle"></i> <span data-i18n="system-active">Système
+                                actif</span></span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ── Main Content ──────────────────── -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="header-branding glass-card"
+                    style="padding: 10px 30px; display: flex; align-items: center; gap: 18px; margin-right: 25px; min-width: 280px;">
+                    <img src="ensit-logo.png" alt="ENSIT" style="height: 35px; width: auto; opacity: 0.9;">
+                    <div style="width: 1px; height: 25px; background: rgba(255,255,255,0.12);"></div>
+                    <div class="page-title-area" style="margin: 0; flex-grow: 1;">
+                        <h2 class="page-title" id="pageTitle" style="font-size: 1.1rem; margin: 0;">Vue d'Ensemble</h2>
+                    </div>
+                </div>
+                <div style="flex-grow: 1;">
+                    <p class="page-desc" id="pageDesc" style="margin: 0;">eco² · Bilan carbone global de l'ENSIT </p>
+                </div>
+                <div class="top-actions">
+                    <div class="lang-switcher glass-card" onclick="toggleLanguage()" title="Switch Language">
+                        <i class="fa-solid fa-globe"></i>
+                        <span id="current-lang">FR</span>
+                    </div>
+                    <button class="icon-btn glass-card" title="Notifications">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="badge"></span>
+                    </button>
+                    <button class="icon-btn glass-card" title="Paramètres">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <a href="smart-green-login.html" class="logout-btn glass-card" title="Déconnexion" id="logoutBtn">
+                        <i class="fa-solid fa-power-off"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="content-body">
+
+                <!-- ══ Overview Tab ══════════════════ -->
+                <div id="tab-overview" class="tab-content active">
+                    <div class="bento-grid">
+
+                        <!-- Hero Card -->
+                        <div class="bento-item hero glass-card">
+                            <div class="hero-content">
+                                <span class="tag blue"><i class="fa-solid fa-leaf"></i> GreenTech Challenge 2026</span>
+                                <h1 data-i18n="hero-title">BILAN<br><span>CARBONE ENSIT</span></h1>
+                                <p data-i18n="hero-desc">eco² est l'outil de suivi et d'analyse de l'empreinte carbone
+                                    de l'École Nationale
+                                    Supérieure d'Ingénieurs de Tunis, couvrant les émissions directes et indirectes
+                                    conformément au Protocole GHG International.</p>
+                                <div class="hero-actions">
+                                    <button class="glass-btn teal"
+                                        onclick="document.querySelector('[data-tab=simulation]').click()"
+                                        data-i18n="btn-simulate">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Simuler des Réductions
+                                    </button>
+
+                                </div>
+                            </div>
+                            <div class="hero-visual-db">
+                                <div class="hero-ring r1"></div>
+                                <div class="hero-ring r2"></div>
+                                <div class="hero-ring r3"></div>
+                                <div class="hero-center">
+                                    <span class="big-num">715</span>
+                                    <span class="big-unit">tCO₂e/an</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KPI Cards -->
+                        <div class="bento-item kpi glass-card">
+                            <div class="kpi-icon blue"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                            <div class="kpi-data">
+                                <span class="kpi-label" data-i18n="kpi-total-emissions">Émissions Totales Campus</span>
+                                <span class="kpi-value">715 <small>tCO₂e</small></span>
+                                <span class="kpi-trend up"><i class="fa-solid fa-arrow-trend-up"></i> +1.2% /
+                                    2024</span>
+                            </div>
+                        </div>
+
+                        <div class="bento-item kpi glass-card">
+                            <div class="kpi-icon teal"><i class="fa-solid fa-user-graduate"></i></div>
+                            <div class="kpi-data">
+                                <span class="kpi-label" data-i18n="kpi-per-student">Émissions par Étudiant</span>
+                                <span class="kpi-value">0.56 <small>tCO₂e / étud.</small></span>
+                                <span class="kpi-trend down"><i class="fa-solid fa-arrow-trend-down"></i> -5.4%</span>
+                            </div>
+                        </div>
+
+                        <div class="bento-item kpi glass-card">
+                            <div class="kpi-icon purple"><i class="fa-solid fa-building"></i></div>
+                            <div class="kpi-data">
+                                <span class="kpi-label" data-i18n="kpi-per-dept">Émissions par Département</span>
+                                <span class="kpi-value">154.3 <small>tCO₂e / dépt</small></span>
+                                <span class="kpi-trend info"><i class="fa-solid fa-building"></i> 6 Départements</span>
+                            </div>
+                        </div>
+
+                        <div class="bento-item kpi glass-card">
+                            <div class="kpi-icon orange"><i class="fa-solid fa-ruler-combined"></i></div>
+                            <div class="kpi-data">
+                                <span class="kpi-label" data-i18n="kpi-intensity">Émissions par Surface</span>
+                                <span class="kpi-value">0.035 <small>tCO₂e / m²</small></span>
+                                <span class="kpi-trend down"><i class="fa-solid fa-arrow-trend-down"></i> -2.1%</span>
+                            </div>
+                        </div>
+
+                        <!-- Main Chart -->
+                        <div class="bento-item chart glass-card" style="grid-column: span 4;">
+                            <div class="card-header">
+                                <div>
+                                    <h3 data-i18n="chart-evolution-title">Évolution Mensuelle des Émissions</h3>
+                                    <p class="card-desc" data-i18n="chart-evolution-desc">eco² · Bilan carbone global de
+                                        l'ENSIT </p>
+                                </div>
+                                <div class="chart-toggles">
+                                    <span class="active" data-i18n="toggle-monthly">Bilan 2025 - 2027</span>
+                                </div>
+                            </div>
+                            <div class="canvas-wrapper">
+                                <div class="chart-container">
+                                    <canvas id="emissionsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Side-by-Side Scope Summary (Moved and Resized) -->
+                        <div class="bento-item chart glass-card" style="grid-column: span 3;">
+                            <div class="card-header">
+                                <h3 data-i18n="scope-summary-title">Synthèse des Scopes (GHG Protocol)</h3>
+                                <p class="card-desc" data-i18n="scope-summary-desc">Vue comparative des sources
+                                    d'émissions directes et indirectes</p>
+                            </div>
+                            <div class="scope-summary-grid">
+                                <div class="ss-col">
+                                    <div class="ss-header s1">
+                                        <i class="fa-solid fa-fire-flame-curved"></i>
+                                        <span>Scope 1</span>
+                                    </div>
+                                    <ul class="ss-list">
+                                        <li><strong>Chaudières Gaz:</strong> 142 tCO₂e</li>
+                                        <li><strong>Véhicules:</strong> 68 tCO₂e</li>
+                                        <li><strong>Fugitives:</strong> 28 tCO₂e</li>
+                                    </ul>
+                                </div>
+                                <div class="ss-col">
+                                    <div class="ss-header s2">
+                                        <i class="fa-solid fa-bolt"></i>
+                                        <span>Scope 2</span>
+                                    </div>
+                                    <ul class="ss-list">
+                                        <li><strong>Électricité STEG:</strong> 283 tCO₂e</li>
+                                        <li><strong>Chauffage Urbain:</strong> 0 tCO₂e</li>
+                                        <li><strong>Véhicules Élec:</strong> 0 tCO₂e</li>
+                                    </ul>
+                                </div>
+                                <div class="ss-col">
+                                    <div class="ss-header s3">
+                                        <i class="fa-solid fa-truck"></i>
+                                        <span>Scope 3</span>
+                                    </div>
+                                    <ul class="ss-list">
+                                        <li><strong>Mobilité Étud.:</strong> 142 tCO₂e</li>
+                                        <li><strong>Déchets:</strong> 52 tCO₂e</li>
+                                        <li><strong>Achats:</strong> 86 tCO₂e</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Donut Chart -->
+                        <div class="bento-item mini-chart glass-card">
+                            <div class="card-header">
+                                <h3 data-i18n="distribution-title">Répartition par Scope</h3>
+                                <p class="card-desc" data-i18n="distribution-desc">Distribution GHG</p>
+                            </div>
+                            <div class="canvas-wrapper">
+                                <canvas id="distributionChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Buildings Card -->
+                        <div class="bento-item chart glass-card">
+                            <div class="card-header">
+                                <h3 data-i18n="buildings-title">departement de l'ENSIT</h3>
+                                <p class="card-desc" data-i18n="buildings-desc">Classement par volume d'émissions (tCO₂e
+                                    / an)</p>
+                            </div>
+                            <div class="building-list">
+                                <div class="building-row">
+                                    <div class="br-info">
+                                        <span class="br-rank">01</span>
+                                        <div class="dept-meta">
+                                            <span class="name">Département Mécanique</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 95%;"></div>
+                                    </div>
+                                    <span class="val">410 tCO₂e</span>
+                                </div>
+                                <div class="building-row">
+                                    <div class="br-info">
+                                        <span class="br-rank">02</span>
+                                        <div class="dept-meta">
+                                            <span class="name">Département Électrique</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 78%;"></div>
+                                    </div>
+                                    <span class="val">320 tCO₂e</span>
+                                </div>
+                                <div class="building-row">
+                                    <div class="br-info">
+                                        <span class="br-rank">03</span>
+                                        <div class="dept-meta">
+                                            <span class="name">Département Informatique</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 55%;"></div>
+                                    </div>
+                                    <span class="val">180 tCO₂e</span>
+                                </div>
+                                <div class="building-row">
+                                    <div class="br-info">
+                                        <span class="br-rank">04</span>
+                                        <div class="dept-meta">
+                                            <span class="name">Département Civil</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 32%;"></div>
+                                    </div>
+                                    <span class="val">130 tCO₂e</span>
+                                </div>
+                                <div class="building-row">
+                                    <div class="br-info">
+                                        <span class="br-rank">05</span>
+                                        <div class="dept-meta">
+                                            <span class="name">Département Industriel</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 15%;"></div>
+                                    </div>
+                                    <span class="val">45t</span>
+                                </div>
+                                <div class="building-row">
+                                    <div class="br-info">
+                                        <span class="br-rank">06</span>
+                                        <div class="dept-meta">
+                                            <span class="name">Département GMAM</span>
+                                        </div>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 10%;"></div>
+                                    </div>
+                                    <span class="val">13t</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alerts Card -->
+                        <div class="bento-item buildings glass-card">
+                            <div class="card-header">
+                                <h3 data-i18n="alerts-title">Alertes & Anomalies</h3>
+                                <p class="card-desc" data-i18n="alerts-desc">Détecteur automatique IA</p>
+                            </div>
+                            <div class="building-list">
+                                <div class="alert-row high">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <div>
+                                        <div class="alert-title">Pic de consommation</div>
+                                        <div class="alert-meta">Bâtiment B · Labs · +24%</div>
+                                    </div>
+                                </div>
+                                <div class="alert-row info">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <div>
+                                        <div class="alert-title">Maintenance requise</div>
+                                        <div class="alert-meta">Chaudière Centrale A</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                <!-- ══ Scope 1 Tab ════════════════════ -->
+                <div id="tab-scope1" class="tab-content">
+                    <div class="scope-page">
+                        <div class="scope-intro glass-card">
+                            <div class="scope-intro-icon s1">
+                                <i class="fa-solid fa-fire-flame-curved"></i>
+                            </div>
+                            <div class="scope-intro-text">
+                                <span class="tag"
+                                    style="background:rgba(255,122,69,0.12);color:#ff7a45;border:1px solid rgba(255,122,69,0.2);margin-bottom:12px;"
+                                    data-i18n="scope1-tag">Émissions
+                                    Directes</span>
+                                <h2 data-i18n="scope1-title">Scope 1 — Émissions Directes de l'ENSIT</h2>
+                                <p data-i18n="scope1-desc">Émissions issues de sources <strong>directement détenues ou
+                                        contrôlées par
+                                        l'ENSIT</strong> : combustion des chaudières à gaz naturel, fonctionnement
+                                    des groupes électrogènes de secours, véhicules du parc institutionnel, et fuites
+                                    de fluides frigorigènes des climatiseurs des salles et laboratoires.</p>
+                                <div class="scope-kpis">
+                                    <div class="sk-item">
+                                        <strong id="scope1-total-val">312 tCO₂e</strong>
+                                        <span>Total Scope 1</span>
+                                    </div>
+                                    <div class="sk-item">
+                                        <strong id="scope1-pct-main">22%</strong>
+                                        <span>Du bilan total</span>
+                                    </div>
+                                    <div class="sk-item">
+                                        <strong>-3.1%</strong>
+                                        <span>vs 2025</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card scope-chart-card">
+                            <div class="card-header">
+                                <h3>Détail des Sources — Scope 1</h3>
+                                <p class="card-desc">Décomposition par type de source d'émission directe</p>
+                            </div>
+                            <div class="canvas-wrapper large">
+                                <canvas id="scope1Chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="scope-details-grid">
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Consommation Gaz & Fioul</h3>
+                                    <p class="card-desc">Évolution mensuelle du chauffage central</p>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="scope1GasChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Parc Automobile</h3>
+                                    <p class="card-desc">Consommation carburant par type de véhicule (L)</p>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="fleetChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Groupe Électrogène</h3>
+                                    <p class="card-desc">Heures de fonctionnement et consommation fioul</p>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="generatorChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Fluides Frigorigènes</h3>
+                                    <p class="card-desc">Suivi des recharges par bâtiment (kg CO₂e)</p>
+                                </div>
+                                <div class="table-wrapper">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Bâtiment</th>
+                                                <th>Gaz</th>
+                                                <th>Charge</th>
+                                                <th>Impact</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Dép. Mécanique</td>
+                                                <td>R410A</td>
+                                                <td>4.2 kg</td>
+                                                <td><span class="tag orange">High</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Dép. Informatique</td>
+                                                <td>R134a</td>
+                                                <td>1.5 kg</td>
+                                                <td><span class="tag teal">Low</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Dép. Industriel</td>
+                                                <td>R404A</td>
+                                                <td>2.8 kg</td>
+                                                <td><span class="tag blue">Mid</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ Scope 2 Tab ════════════════════ -->
+                <div id="tab-scope2" class="tab-content">
+                    <div class="scope-page">
+                        <div class="scope-intro glass-card">
+                            <div class="scope-intro-icon s2">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <div class="scope-intro-text">
+                                <span class="tag blue" style="margin-bottom:12px;" data-i18n="scope2-tag">Énergie
+                                    Importée</span>
+                                <h2 data-i18n="scope2-title">Scope 2 — Énergie Achetée à la STEG</h2>
+                                <p data-i18n="scope2-desc">Émissions <strong>indirectes liées à l'achat
+                                        d'électricité</strong> auprès de la
+                                    Société Tunisienne de l'Électricité et du Gaz (STEG). Il s'agit du poste le plus
+                                    important du bilan carbone de l'ENSIT (<span id="scope2-pct-desc">24</span>%), avec
+                                    une consommation annuelle estimée
+                                    à
+                                    <strong>500 000 kWh</strong>, principalement dû à l'éclairage,
+                                    aux équipements de laboratoires et aux systèmes de climatisation.
+                                </p>
+                                <div class="scope-kpis">
+                                    <div class="sk-item">
+                                        <strong id="scope2-total-val">283 tCO₂e</strong>
+                                        <span>Total Scope 2</span>
+                                    </div>
+                                    <div class="sk-item">
+                                        <strong>500 MWh</strong>
+                                        <span>Consommation / an</span>
+                                    </div>
+                                    <div class="sk-item">
+                                        <strong id="scope2-pct-main">24%</strong>
+                                        <span>Du bilan total</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card scope-chart-card">
+                            <div class="card-header">
+                                <h3>Consommation Électrique — Scope 2</h3>
+                                <p class="card-desc">Répartition mensuelle de la consommation d'électricité (KWh)
+                                </p>
+                            </div>
+                            <div class="canvas-wrapper large">
+                                <canvas id="scope2Chart"></canvas>
+                            </div>
+                        </div>
+                        <div class="scope-details-grid">
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Consommation par Bâtiment</h3>
+                                    <p class="card-desc">Répartition électrique (MWh / an)</p>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="buildingConsumptionChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Pics de Puissance</h3>
+                                    <p class="card-desc">Appel de puissance maximal par mois (kVA)</p>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="powerPeakChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Usage de l'Énergie</h3>
+                                    <p class="card-desc">Éclairage vs Équipements vs CVC</p>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="lightingEquipmentChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Performance Énergétique</h3>
+                                    <p class="card-desc">Ratios d'efficacité par service</p>
+                                </div>
+                                <div class="building-list">
+                                    <div class="building-row">
+                                        <div class="br-info"><span class="name">Informatique</span></div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width: 82%;"></div>
+                                        </div>
+                                        <span class="val">A+</span>
+                                    </div>
+                                    <div class="building-row">
+                                        <div class="br-info"><span class="name">Mécanique</span></div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width: 64%;"></div>
+                                        </div>
+                                        <span class="val">B</span>
+                                    </div>
+                                    <div class="building-row">
+                                        <div class="br-info"><span class="name">Génie Civil</span></div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width: 45%;"></div>
+                                        </div>
+                                        <span class="val">C</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ Scope 3 Tab ════════════════════ -->
+                <div id="tab-scope3" class="tab-content">
+                    <div class="scope-page">
+                        <div class="scope-intro glass-card">
+                            <div class="scope-intro-icon s3">
+                                <i class="fa-solid fa-truck"></i>
+                            </div>
+                            <div class="scope-intro-text">
+                                <span class="tag"
+                                    style="background:rgba(123,92,240,0.12);color:#7B5CF0;border:1px solid rgba(123,92,240,0.2);margin-bottom:12px;"
+                                    data-i18n="scope3-tag">Impact
+                                    Indirect</span>
+                                <h2 data-i18n="scope3-title">Scope 3 — Émissions Amont & Aval</h2>
+                                <p data-i18n="scope3-desc">Toutes les émissions <strong>indirectes hors Scope 2</strong>
+                                    valeur de l'ENSIT : déplacements domicile-campus des étudiants et enseignants.</p>
+                                <div class="scope-kpis">
+                                    <div class="sk-item">
+                                        <strong id="scope3-total-val">1 199 tCO₂e</strong>
+                                        <span>Impact Mobilité</span>
+                                    </div>
+                                    <div class="sk-item">
+                                        <strong>1 270</strong>
+                                        <span>Étudiants</span>
+                                    </div>
+                                    <div class="sk-item">
+                                        <strong>215</strong>
+                                        <span>Enseignants & Admin</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card scope-chart-card">
+                            <div class="card-header">
+                                <h3>Modes de Transport — Mobilité Campus</h3>
+                                <p class="card-desc">Répartition des déplacements domicile-ENSIT (Scope 3)</p>
+                            </div>
+                            <div class="canvas-wrapper large">
+                                <canvas id="transportChart"></canvas>
+                            </div>
+                            <div class="mobility-legend"
+                                style="margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                                <h4 style="font-size: 0.9rem; margin-bottom: 15px; opacity: 0.8;">Facteurs d'Émission
+                                    appliqués :</h4>
+                                <div
+                                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem;">
+                                        <i class="fa-solid fa-car" style="color:#7B5CF0"></i>
+                                        <span>Voiture seul: <strong>0.21</strong> <small>kg/km</small></span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem;">
+                                        <i class="fa-solid fa-users" style="color:#1a6dff"></i>
+                                        <span>Covoiturage/Louage: <strong>0.08</strong> <small>kg/km</small></span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem;">
+                                        <i class="fa-solid fa-bus" style="color:#32CD32"></i>
+                                        <span>Bus / Transport: <strong>0.05</strong> <small>kg/km</small></span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem;">
+                                        <i class="fa-solid fa-motorcycle" style="color:#ff7a45"></i>
+                                        <span>Moto / Scooter: <strong>0.11</strong> <small>kg/km</small></span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px; font-size: 0.85rem;">
+                                        <i class="fa-solid fa-bicycle" style="color:#4d90ff"></i>
+                                        <span>Vélo / Marche: <strong>0.00</strong> <small>kg/km</small></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="scope-details-grid">
+                            <div class="glass-card scope-chart-card">
+                                <div class="card-header">
+                                    <h3>Mobilité par Profil</h3>
+                                    <p class="card-desc">Déplacements Personnel vs Étudiants (tCO₂e)</p>
+                                </div>
+                                <div class="canvas-wrapper">
+                                    <canvas id="staffCommutingChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ Calculator Tab ════════════════ -->
+                <div id="tab-calculator" class="tab-content">
+                    <div class="sim-header">
+                        <div class="tag teal"><i class="fa-solid fa-calculator"></i> <span
+                                data-i18n="nav-calculator">Calculateur</span></div>
+                        <h2 class="sim-title" data-i18n="calc-title">Saisie & Calcul d'Impact</h2>
+                        <p class="sim-desc" data-i18n="calc-desc">Importez vos factures (PDF/Excel) ou saisissez
+                            manuellement vos données de
+                            consommation pour calculer votre empreinte carbone.</p>
+                    </div>
+
+                    <div class="calculator-container">
+                        <div class="calculator-grid">
+                            <!-- Form Column -->
+                            <div class="calc-form-area glass-card">
+                                <div class="calc-section">
+                                    <h4><i class="fa-solid fa-fire-flame-curved"></i> Scope 1 (Direct)</h4>
+                                    <div class="calc-inputs">
+                                        <div class="input-field">
+                                            <label>Gaz Naturel (m³)</label>
+                                            <input type="number" id="calc-gas" value="0" step="10">
+                                        </div>
+                                        <div class="input-field">
+                                            <label>Carburant Flotte (L)</label>
+                                            <input type="number" id="calc-fuel" value="0" step="10">
+                                        </div>
+                                        <div class="input-field">
+                                            <label>Fluides Frigorigènes (kg)</label>
+                                            <input type="number" id="calc-refrig" value="0" step="0.1">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="calc-section">
+                                    <h4><i class="fa-solid fa-bolt"></i> Scope 2 (Énergie)</h4>
+                                    <div class="calc-inputs">
+                                        <div class="input-field">
+                                            <label>Électricité STEG (kWh)</label>
+                                            <input type="number" id="calc-elec" value="0" step="100">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="calc-section">
+                                    <h4><i class="fa-solid fa-truck"></i> Scope 3 (Indirect)</h4>
+                                    <div class="calc-inputs">
+                                        <div class="input-field">
+                                            <label>Moto (km)</label>
+                                            <input type="number" id="calc-travel-moto" value="0" step="100">
+                                        </div>
+                                        <div class="input-field">
+                                            <label>Voiture (km)</label>
+                                            <input type="number" id="calc-travel-car" value="0" step="100">
+                                        </div>
+                                        <div class="input-field">
+                                            <label>Bus (km)</label>
+                                            <input type="number" id="calc-travel-bus" value="0" step="100">
+                                        </div>
+                                        <div class="input-field">
+                                            <label>Louage (km)</label>
+                                            <input type="number" id="calc-travel-louage" value="0" step="100">
+                                        </div>
+                                    </div>
+
+                                    <div class="calc-actions">
+                                        <button class="glass-btn outline" id="btn-reset-calc" data-i18n="btn-reset">
+                                            <i class="fa-solid fa-trash-can"></i> Réinitialiser
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Result Column -->
+                            <div class="calc-result-area glass-card">
+                                <h3 data-i18n="calc-result-title">Résultat du Calcul</h3>
+                                <div class="total-result-pill">
+                                    <span class="val" id="calc-total-val">0.00</span>
+                                    <span class="unit">tCO₂e</span>
+                                </div>
+
+                                <div class="scope-breakdown-mini">
+                                    <div class="sb-row">
+                                        <span>Scope 1</span>
+                                        <strong id="calc-s1-val">0.0 t</strong>
+                                    </div>
+                                    <div class="sb-row">
+                                        <span>Scope 2</span>
+                                        <strong id="calc-s2-val">0.0 t</strong>
+                                    </div>
+                                    <div class="sb-row">
+                                        <span>Scope 3</span>
+                                        <strong id="calc-s3-val">0.0 t</strong>
+                                    </div>
+                                </div>
+
+                                <div class="import-manual glass-card" style="margin-bottom: 20px;">
+                                    <h5><i class="fa-solid fa-file-import"></i> Importation de Factures</h5>
+                                    <p>Importez vos factures (PDF/Excel) pour une extraction automatique.</p>
+                                    <div class="import-btns-grid">
+                                        <button class="glass-btn outline"
+                                            onclick="document.getElementById('file-import-pdf').click()">
+                                            <i class="fa-solid fa-file-pdf"></i> Upload PDF
+                                        </button>
+                                        <button class="glass-btn outline"
+                                            onclick="document.getElementById('file-import-excel').click()">
+                                            <i class="fa-solid fa-file-excel"></i> Upload Excel
+                                        </button>
+                                    </div>
+                                    <input type="file" id="file-import-pdf" accept=".pdf" style="display:none">
+                                    <input type="file" id="file-import-excel" accept=".xlsx,.xls" style="display:none">
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══ Simulation Tab ════════════════ -->
+                <div id="tab-simulation" class="tab-content">
+                    <div class="sim-header">
+                        <div class="tag teal"><i class="fa-solid fa-wand-magic-sparkles"></i> IA Prédictive</div>
+                        <h2 class="sim-title">Simulation de Décarbonation</h2>
+                        <p class="sim-desc">Modélisez l'impact de différentes mesures d'amélioration sur le bilan
+                            carbone de l'ENSIT. Ajustez les paramètres et visualisez en temps réel la réduction
+                            potentielle des émissions selon les scénarios envisagés.</p>
+                    </div>
+
+                    <div class="simulation-grid">
+                        <div class="sim-panel glass-card">
+                            <h3><i class="fa-solid fa-sliders"></i> Leviers de Réduction</h3>
+                            <p class="sim-panel-desc">Simulez trois leviers d'action envisageables pour l'ENSIT. Le
+                                modèle IA estime la réduction d'émissions associée à chaque mesure sur la base des
+                                données réelles de consommation.</p>
+
+                            <div class="slider-group">
+                                <div class="label-row">
+                                    <div class="slider-info">
+                                        <i class="fa-solid fa-sun" style="color: var(--scope2)"></i>
+                                        <span>Panneaux Solaires (toitures ENSIT)</span>
+                                    </div>
+                                    <span class="val" id="solar-val">0 m²</span>
+                                </div>
+                                <input type="range" min="0" max="6391" value="0" class="sim-slider s2-slider"
+                                    id="solar-slider">
+                                <p class="slider-hint">Installation de panneaux photovoltaïques sur les toitures des
+                                    bâtiments A et B de l'ENSIT (surface installable maximale : 6 391 m²)</p>
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="label-row">
+                                    <div class="slider-info">
+                                        <i class="fa-solid fa-wind" style="color: var(--scope2)"></i>
+                                        <span>Amélioration Heating, Ventilation, Air Conditioning</span>
+                                    </div>
+                                    <span class="val" id="hvac-val">0 %</span>
+                                </div>
+                                <input type="range" min="0" max="50" value="0" class="sim-slider s2-slider"
+                                    id="hvac-slider">
+                                <p class="slider-hint">Remplacement ou optimisation des systèmes de climatisation et
+                                    ventilation des salles de cours et laboratoires</p>
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="label-row">
+                                    <div class="slider-info">
+                                        <i class="fa-solid fa-recycle" style="color: var(--scope3)"></i>
+                                        <span>Recyclage & Compostage</span>
+                                    </div>
+                                    <span class="val" id="waste-val">62 %</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="62" class="sim-slider s3-slider"
+                                    id="waste-slider">
+                            </div>
+
+
+                            <div class="slider-group">
+                                <div class="label-row">
+                                    <div class="slider-info">
+                                        <i class="fa-solid fa-leaf" style="color: var(--scope3)"></i>
+                                        <span>Végétalisation du Campus</span>
+                                    </div>
+                                    <span class="val" id="green-val">10 %</span>
+                                </div>
+                                <input type="range" min="10" max="40" value="10" class="sim-slider s3-slider"
+                                    id="green-slider">
+                                <p class="slider-hint">Augmentation de la surface végétalisée pour la séquestration
+                                    carbone locale</p>
+                            </div>
+                        </div>
+
+                        <div class="sim-result glass-card">
+                            <div class="result-header">
+                                <h3>Projection de Réduction</h3>
+                            </div>
+                            <p class="sim-result-desc">Réduction annuelle estimée si tous les paramètres sont appliqués.
+                            </p>
+                            <div class="big-result" id="reduction-total"
+                                style="color: var(--accent-teal); font-weight: 800; font-size: 2.5rem; margin: 15px 0;">
+                                - 0.0 <small>tCO₂e/an</small>
+                            </div>
+                            <div id="money-saved"
+                                style="color: #4ade80; font-weight: 600; font-size: 1.2rem; margin-bottom: 20px;">
+                                <i class="fa-solid fa-coins"></i> Économie estimée : 0 <small>DT/an</small>
+                            </div>
+                            <div class="reduction-breakdown"
+                                style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                                <div class="rb-item">
+                                    <span><i class="fa-solid fa-sun" style="color:#fbbf24"></i> Solaire</span>
+                                    <strong id="solar-reduction">— 0 t</strong>
+                                </div>
+                                <div class="rb-item">
+                                    <span><i class="fa-solid fa-wind" style="color:#60a5fa"></i> HVAC</span>
+                                    <strong id="hvac-reduction">— 0 t</strong>
+                                </div>
+                                <div class="rb-item">
+                                    <span><i class="fa-solid fa-recycle" style="color:#4ade80"></i> Recyclage</span>
+                                    <strong id="waste-reduction">— 0 t</strong>
+                                </div>
+                                <div class="rb-item">
+                                    <span><i class="fa-solid fa-leaf" style="color:#22c55e"></i> Green</span>
+                                    <strong id="green-reduction">— 0 t</strong>
+                                </div>
+                            </div>
+                            <div class="canvas-wrapper" style="position: relative; height: 280px; margin-top: 10px;">
+                                <canvas id="projectionChart"></canvas>
+                            </div>
+
+                            <div class="smart-tips glass-card"
+                                style="margin-top: 20px; padding: 15px; border-color: rgba(26, 109, 255, 0.2); background: rgba(26, 109, 255, 0.05);">
+                                <h4
+                                    style="font-size: 0.9rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa-solid fa-lightbulb" style="color: #fbbf24;"></i> Recommandations IA
+                                </h4>
+                                <ul
+                                    style="font-size: 0.8rem; color: var(--text-secondary); padding-left: 20px; line-height: 1.6;">
+                                    <li>Prioriser le <strong>Département Mécanique</strong> pour l'installation solaire
+                                        (plus grande surface disponible).</li>
+                                    <li>Le remplacement des climatiseurs au <strong>Dép. Informatique</strong> réduirait
+                                        les
+                                        émissions du Scope 2 de 12%.</li>
+                                    <li>L'optimisation du recyclage peut réduire l'impact du Scope 3 de 15tCO2e/an.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-admin" class="tab-content">
+                    <div class="sim-header">
+                        <div class="tag blue"><i class="fa-solid fa-users-gear"></i> Administration</div>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h2 class="sim-title" style="margin: 0;">Gestion de la Plateforme</h2>
+                            <div class="admin-actions" style="display: flex; gap: 12px;">
+                                <button class="glass-btn" id="btn-gen-report" style="background: var(--accent-purple);">
+                                    <i class="fa-solid fa-file-pdf"></i> Générer Rapport
+                                </button>
+                            </div>
+                        </div>
+                        <p class="sim-desc">Supervision des utilisateurs, sécurité et paramètres du système eco² ENSIT.
+                        </p>
+                    </div>
+
+                    <div class="admin-stats-grid"
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 25px;">
+                        <div class="glass-card" style="padding: 20px; display: flex; align-items: center; gap: 15px;">
+                            <div
+                                style="width: 50px; height: 50px; border-radius: 12px; background: rgba(26, 109, 255, 0.1); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 0.8rem; opacity: 0.7;">Total Utilisateurs</h4>
+                                <strong id="total-users-count" style="font-size: 1.4rem;">...</strong>
+                            </div>
+                        </div>
+                        <div class="glass-card" style="padding: 20px; display: flex; align-items: center; gap: 15px;">
+                            <div
+                                style="width: 50px; height: 50px; border-radius: 12px; background: rgba(50, 205, 50, 0.1); color: var(--accent-teal); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                <i class="fa-solid fa-database"></i>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 0.8rem; opacity: 0.7;">Intégrité des Données</h4>
+                                <strong style="font-size: 1.4rem;">99.8%</strong>
+                            </div>
+                        </div>
+                        <div class="glass-card" style="padding: 20px; display: flex; align-items: center; gap: 15px;">
+                            <div
+                                style="width: 50px; height: 50px; border-radius: 12px; background: rgba(123, 92, 240, 0.1); color: var(--accent-purple); display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <div>
+                                <h4 style="font-size: 0.8rem; opacity: 0.7;">Uptime Système</h4>
+                                <strong style="font-size: 1.4rem;">99.9%</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bento-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                        <div class="bento-item glass-card" style="padding: 25px;">
+                            <div class="card-header"
+                                style="display:flex;justify-content:space-between;align-items:center;">
+                                <div>
+                                    <h3><i class="fa-solid fa-user-shield"></i> Contrôle d'Accès</h3>
+                                    <p class="card-desc">Gestion des permissions par rôle</p>
+                                </div>
+
+                            </div>
+                            <div class="table-wrapper" style="margin-top:20px;">
+                                <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                                    <thead>
+                                        <tr
+                                            style="border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left; font-size: 0.85rem;">
+                                            <th style="padding: 12px;">Utilisateur</th>
+                                            <th style="padding: 12px;">Département</th>
+                                            <th style="padding: 12px;">Rôle</th>
+                                            <th style="padding: 12px;">Statut</th>
+                                            <th style="padding: 12px;">Inscrit le</th>
+                                            <th style="padding: 12px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-users-tbody"
+                                        style="font-size: 0.9rem; color: var(--text-secondary);">
+                                        <!-- Injected by dashboard.js -->
+                                        <tr>
+                                            <td colspan="6" style="padding: 20px; text-align: center;">Chargement des
+                                                utilisateurs...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="bento-item glass-card" style="padding: 25px;">
+                            <h3><i class="fa-solid fa-list-ul"></i> Activité Récente</h3>
+                            <div class="activity-log" style="margin-top: 15px;">
+                                <div class="activity-item"
+                                    style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                    <p style="font-size: 0.85rem; margin-bottom: 3px;"><strong>Calcul</strong> mis à
+                                        jour</p>
+                                    <small style="opacity: 0.5;">Il y a 5 min par Admin</small>
+                                </div>
+                                <div class="activity-item"
+                                    style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                                    <p style="font-size: 0.85rem; margin-bottom: 3px;"><strong>Simulation</strong>
+                                        "Solaire Bât B"</p>
+                                    <small style="opacity: 0.5;">Il y a 1 heure par Energy</small>
+                                </div>
+                                <div class="activity-item" style="padding: 10px 0;">
+                                    <p style="font-size: 0.85rem; margin-bottom: 3px;"><strong>Nouvel import</strong>
+                                        Excel</p>
+                                    <small style="opacity: 0.5;">Hier, 14:20 par Admin</small>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /content-body -->
+        </main>
+    </div>
+    <div id="report-template">
+        <div class="report-container">
+            <!-- Institutional Header -->
+            <div class="report-header">
+                <div class="report-brand">
+                    <img src="ensit-logo.png" alt="ENSIT" style="height: 60px; margin-bottom: 10px;">
+                    <div class="report-title-block">
+                        <h1>STRATÉGIE DE DÉCARBONATION 2025-2030</h1>
+                        <p class="subtitle">Bilan d'Étape & Recommandations Stratégiques</p>
+                    </div>
+                </div>
+                <div class="report-id">
+                    <span class="ref">RÉF : ENSIT-GHG-2025-001</span>
+                    <span id="report-date" class="date">--/--/----</span>
+                </div>
+            </div>
+
+            <!-- Executive Summary -->
+            <div class="report-section highlight">
+                <h3><i class="fa-solid fa-gauge-high"></i> Note de la Direction & Synthèse</h3>
+                <p>Suite à l'analyse approfondie des données d'exploitation de l'ENSIT pour l'exercice 2025, nous
+                    constatons une stabilisation de notre empreinte carbone à <strong id="rep-summary-total">715
+                        tCO₂e</strong>. Cette
+                    performance, bien qu'encourageante dans un contexte de croissance des activités académiques,
+                    souligne la nécessité d'une transition structurelle. Notre priorité stratégique pour 2026 sera le
+                    basculement massif vers l'autoconsommation photovoltaïque pour réduire notre dépendance au réseau
+                    STEG.</p>
+
+                <div class="report-stats">
+                    <div class="rs-card">
+                        <span class="lbl">Bilan Global</span>
+                        <strong class="val">715 tCO₂e</strong>
+                    </div>
+                    <div class="rs-card">
+                        <span class="lbl">Performance / Étud.</span>
+                        <strong class="val">0.56 <small>t</small></strong>
+                    </div>
+                    <div class="rs-card">
+                        <span class="lbl">Indice Carbone</span>
+                        <strong class="val">B+</strong>
+                    </div>
+                    <div class="rs-card">
+                        <span class="lbl">Tendance Annuelle</span>
+                        <strong class="val" style="color: #32CD32;">-1.2%</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-grid">
+                <!-- Comparison Table -->
+                <div class="report-section">
+                    <h3><i class="fa-solid fa-code-compare"></i> Projections 2025 - 2026</h3>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Indicateur</th>
+                                <th>2025 (Actuel)</th>
+                                <th>2026 (Prédit)</th>
+                                <th>Évolution</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Émissions Totales</td>
+                                <td id="rep-total-2025">715 t</td>
+                                <td id="rep-total-2026">-</td>
+                                <td id="rep-total-evo">-</td>
+                            </tr>
+                            <tr>
+                                <td>Scope 1 (Direct)</td>
+                                <td id="rep-s1-2025">312 t</td>
+                                <td id="rep-s1-2026">-</td>
+                                <td id="rep-s1-evo">-</td>
+                            </tr>
+                            <tr>
+                                <td>Scope 2 (Électricité)</td>
+                                <td id="rep-s2-2025">283 t</td>
+                                <td id="rep-s2-2026">-</td>
+                                <td id="rep-s2-evo">-</td>
+                            </tr>
+                            <tr>
+                                <td>Scope 3 (Indirect)</td>
+                                <td id="rep-s3-2025">1199 t</td>
+                                <td id="rep-s3-2026">-</td>
+                                <td id="rep-s3-evo">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Detailed Breakdown -->
+                <div class="report-section">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Répartition par Catégorie</h3>
+                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 15px;">L'analyse détaillée montre que
+                        72% de l'impact est concentré sur deux leviers majeurs : l'énergie des bâtiments et la mobilité
+                        pendulaire.</p>
+                    <table class="report-table small">
+                        <thead>
+                            <tr>
+                                <th>Catégorie</th>
+                                <th>Impact</th>
+                                <th>Part</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Bâtiments (Élec/Gaz)</strong></td>
+                                <td>461 t</td>
+                                <td>64%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mobilité & Flotte</strong></td>
+                                <td>248 t</td>
+                                <td>35%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Autres (Déchets/Frig.)</strong></td>
+                                <td>6 t</td>
+                                <td>1%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Strategic Roadmap -->
+                <div class="report-section">
+                    <h3><i class="fa-solid fa-road"></i> Feuille de Route 2026</h3>
+                    <div class="roadmap-item">
+                        <span class="year">Q1-Q2</span>
+                        <div class="desc">
+                            <strong>Solaire Photovoltaïque</strong>
+                            <p>Installation de 450m² de panneaux sur le Bloc B.</p>
+                        </div>
+                    </div>
+                    <div class="roadmap-item">
+                        <span class="year">Q3-Q4</span>
+                        <div class="desc">
+                            <strong>Mobilité Douce</strong>
+                            <p>Aménagement d'abris vélos sécurisés et bornes EV.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expert Recommendations -->
+            <div class="report-section">
+                <h3><i class="fa-solid fa-lightbulb"></i> Recommandations Prioritaires</h3>
+                <div class="rec-grid">
+                    <div class="rec-card">
+                        <h4>Optimisation du HVAC</h4>
+                        <p>Le remplacement des systèmes de climatisation obsolètes par des unités Inverter permettrait
+                            une réduction de <strong>12% sur le Scope 2</strong>.</p>
+                    </div>
+                    <div class="rec-card">
+                        <h4>Électrification de la Flotte</h4>
+                        <p>Prioriser le remplacement des véhicules de service diesel par des véhicules électriques
+                            légers (Bornes déjà prévues).</p>
+                    </div>
+                    <div class="rec-card">
+                        <h4>Engagement Étudiant</h4>
+                        <p>Développer une plateforme de covoiturage interne pour réduire l'impact du Scope 3 (Mobilité).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

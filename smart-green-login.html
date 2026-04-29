@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECO² ENSIT — Bilan Carbone Institutionnel</title>
+  <meta name="description"
+    content="ECO² — Plateforme de calcul et de suivi du bilan carbone de l'ENSIT selon le Protocole GHG International — Scopes 1, 2 et 3.">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="smart-green-login.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="i18n.js"></script>
+</head>
+
+<body class="login-page">
+
+  <!-- ─── Animated Background ──────────────────────────── -->
+  <div class="bg-glow glow-top-right"></div>
+  <div class="bg-glow glow-bottom-left"></div>
+  <div class="bg-grid"></div>
+
+
+
+  <!-- ─── Split Layout ─────────────────────────────────── -->
+  <div class="login-split">
+
+    <!-- LEFT — Branding Panel -->
+    <div class="login-left">
+      <div class="login-left-inner">
+        <div class="logo-area" style="display: flex; align-items: center; gap: 12px; margin-bottom: 30px;">
+          <img src="ensit-logo.png" alt="ENSIT" style="height: 40px; width: auto; opacity: 0.9;">
+          <div style="width: 1px; height: 25px; background: rgba(255,255,255,0.15);"></div>
+          <div class="logo-text">
+            <div class="logo"
+              style="display: flex; align-items: center; gap: 8px; font-size: 1.5rem; font-weight: 800; color: white;">
+              <div class="logo-icon">
+                <svg viewBox="0 0 40 40" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="lgLeaf2" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" style="stop-color:#32CD32;stop-opacity:0.2" />
+                      <stop offset="100%" style="stop-color:#00CED1;stop-opacity:0.1" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="20" cy="19" r="16.5" fill="none" stroke="rgba(0,206,209,0.28)" stroke-width="0.8"
+                    stroke-dasharray="2.5 2.2" />
+                  <path d="M20 3 C31 9,32 17,20 34 C8 17,9 9,20 3Z" fill="url(#lgLeaf2)" />
+                  <path d="M20 3 C31 9,32 17,20 34 C8 17,9 9,20 3Z" fill="none" stroke="#32CD32" stroke-width="0.9"
+                    opacity="0.6" />
+                  <line x1="20" y1="3" x2="20" y2="34" stroke="#32CD32" stroke-width="0.8" opacity="0.45" />
+                  <circle cx="20" cy="3" r="1.8" fill="#32CD32" opacity="0.95" />
+                </svg>
+              </div>
+              <span>ECO²</span>
+            </div>
+            <span class="brand-sub" style="font-size: 0.7rem; opacity: 0.6; display: block; margin-top: -2px;">Bilan
+              Carbone ENSIT</span>
+          </div>
+        </div>
+
+
+        <div class="left-headline">
+          <h1>
+            Calculer.<br>
+            Analyser.<br>
+            <span class="hl-accent">Décarboner</span>
+          </h1>
+          <p>ECO² est l'outil officiel de calcul et de pilotage du bilan carbone de l'École Nationale Supérieure
+            d'Ingénieurs de Tunis, conforme au Protocole GHG International (Scopes 1, 2 &amp; 3).</p>
+        </div>
+
+        <div class="left-stats">
+          <div class="ls-item">
+            <strong>1 420</strong>
+            <span>tCO₂e / an</span>
+          </div>
+          <div class="ls-divider"></div>
+          <div class="ls-item">
+            <strong>6 Départements</strong>
+            <span>Surveillés</span>
+          </div>
+          <div class="ls-divider"></div>
+          <div class="ls-item">
+            <strong>Scopes 1·2·3</strong>
+            <span>GHG Protocol</span>
+          </div>
+        </div>
+
+        <div class="left-features">
+          <div class="lf-row">
+            <span class="lf-dot blue"></span>
+            <span>Suivi des émissions Scopes 1, 2 &amp; 3 de l'ENSIT</span>
+          </div>
+          <div class="lf-row">
+            <span class="lf-dot teal"></span>
+            <span>Simulation IA de scénarios de décarbonation</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Decorative city visual -->
+      <div class="left-visual">
+        <div class="mini-city">
+          <div class="mc-b b1"></div>
+          <div class="mc-b b2"></div>
+          <div class="mc-b b3"></div>
+          <div class="mc-b b4"></div>
+          <div class="mc-b b5"></div>
+          <div class="mc-glow"></div>
+          <div class="mc-ring"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT — Login Form -->
+    <div class="login-right">
+      <div class="login-box glass-card">
+        <div class="lb-header">
+          <h2 data-i18n="login-title">Espace ECO²</h2>
+          <p>Connectez-vous pour accéder au tableau de bord de bilan carbone de l'ENSIT.</p>
+        </div>
+
+        <!-- Error alert (hidden by default) -->
+        <div class="form-alert" id="formAlert" style="display:none;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span id="alertMessage">Veuillez remplir tous les champs.</span>
+        </div>
+
+        <form id="loginForm" novalidate>
+
+          <div class="field-group">
+            <label for="email" data-i18n="email-label">Adresse Email</label>
+            <div class="field-wrapper">
+              <i class="fa-solid fa-envelope field-icon"></i>
+              <input type="email" id="email" class="glass-input" placeholder="nomprenom@gmail.com" autocomplete="email"
+                required>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="password" data-i18n="password-label">
+              Mot de Passe
+              <a href="#" class="forgot-link">Oublié ?</a>
+            </label>
+            <div class="field-wrapper">
+              <i class="fa-solid fa-lock field-icon"></i>
+              <input type="password" id="password" class="glass-input" placeholder="••••••••"
+                autocomplete="current-password" required>
+              <button type="button" class="eye-toggle" id="eyeToggle" tabindex="-1">
+                <i class="fa-solid fa-eye-slash" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+
+
+
+          <div class="field-row">
+            <label class="check-label" for="rememberMe">
+              <input type="checkbox" id="rememberMe">
+              <span class="custom-checkbox"></span>
+              Se souvenir de moi
+            </label>
+          </div>
+
+          <button type="submit" class="glass-btn submit-btn" id="submitBtn">
+            <span id="btnText" data-i18n="btn-login">Se connecter</span>
+            <i class="fa-solid fa-arrow-right" id="btnIcon"></i>
+          </button>
+
+        </form>
+
+        <div class="lb-footer">
+          <p>Accès réservé au personnel de l'ENSIT. <a href="register.html">Créer un compte</a></p>
+          <p class="lb-back"><a href="#"><i class="fa-solid fa-leaf"></i> ECO² </a></p>
+        </div>
+
+      </div>
+
+      <!-- Bottom badge -->
+      <div class="security-badge">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>ECO² · Accès sécurisé · ENSIT © 2026 </span>
+      </div>
+    </div>
+
+  </div><!-- /login-split -->
+
+  <script src="smart-green-login.js"></script>
+</body>
+
+</html>
